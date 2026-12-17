@@ -3,94 +3,492 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taxi English Istanbul</title>
 <style>
-body{font-family:Segoe UI,Arial,sans-serif;background:#f7f7f7;margin:0;color:#333}
-.wrap{max-width:560px;margin:auto;padding:16px}
-h1{color:#58cc02;text-align:center}
-.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 0 #ddd}
-button{font-size:16px;border:0;border-radius:12px;padding:12px 16px;margin:4px 0;cursor:pointer;background:#58cc02;color:#fff;font-weight:700;box-shadow:0 4px 0 #46a302}
-button.alt{background:#fff;color:#333;border:2px solid #ddd;box-shadow:0 3px 0 #ddd}
-button.opt{width:100%;text-align:left}
-button:disabled{opacity:.5}
-.bar{background:#ddd;border-radius:8px;height:14px}.bar i{display:block;height:14px;background:#58cc02;border-radius:8px}
-.top{display:flex;justify-content:space-between;font-weight:700}
-.ok{color:#58cc02;font-weight:700}.bad{color:#ea2b2b;font-weight:700}
-.lv{opacity:1}.lock{opacity:.4}
-</style></head><body><div class="wrap"><h1>🚖 Taxi English Istanbul</h1><div id="app"></div></div>
+:root{--g:#58cc02;--gd:#46a302;--b:#1cb0f6;--bd:#1899d6;--bg:#f4f6f8;--card:#fff;--tx:#2b2f36;--mut:#7a838f;--ln:#e3e7ec;--red:#ff4b4b;--gold:#ffc800}
+body.dark{--bg:#131f24;--card:#1f2c33;--tx:#eaf1f5;--mut:#8fa3ad;--ln:#2f4350}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--ln);display:flex;justify-content:space-between;align-items:center;padding:10px 16px;max-width:640px;margin:auto}
+.logo{font-weight:800;color:var(--g);font-size:18px}
+.pill{font-weight:800;margin-left:12px}
+main{max-width:640px;margin:auto;padding:12px 16px 110px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:2px solid var(--ln);display:flex;justify-content:center;z-index:6}
+nav button{flex:1;max-width:130px;background:none;border:0;box-shadow:none;color:var(--mut);font-size:12px;font-weight:700;padding:8px 0;cursor:pointer;border-radius:0;text-transform:none;letter-spacing:0}
+nav button span{display:block;font-size:22px}
+nav button.on{color:var(--b)}
+.card{background:var(--card);border:2px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
+button{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--gd);text-transform:uppercase;letter-spacing:.4px;margin:3px 3px 3px 0}
+button:active{transform:translateY(3px);box-shadow:none}
+button.alt{background:var(--card);color:var(--b);border:2px solid var(--ln);box-shadow:0 4px 0 var(--ln)}
+button.blue{background:var(--b);box-shadow:0 4px 0 var(--bd)}
+button.red{background:var(--red);box-shadow:0 4px 0 #cc3a3a}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar{background:var(--ln);border-radius:10px;height:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:10px;transition:width .4s}
+.banner{display:flex;justify-content:space-between;align-items:center;color:#fff;border-radius:16px;padding:14px 16px;margin:22px 0 10px}
+.banner h3{margin:2px 0 0}.banner small{opacity:.85;font-weight:700}
+.banner button{background:rgba(255,255,255,.2);box-shadow:none;padding:8px 12px}
+.c0{background:#58cc02}.c1{background:#1cb0f6}.c2{background:#ce82ff}.c3{background:#ff9600}.c4{background:#ff4b4b}
+.path{display:flex;flex-direction:column;align-items:center}
+.node-row{margin:8px 0;text-align:center}
+.node{width:72px;height:72px;border-radius:50%;font-size:26px;padding:0;text-transform:none}
+.node.done{background:var(--gold);box-shadow:0 6px 0 #d9a900}
+.node.cur{background:var(--g);box-shadow:0 6px 0 var(--gd);animation:pulse 1.6s infinite}
+.node.lock{background:var(--ln);box-shadow:0 6px 0 #c5ccd4;color:var(--mut)}
+.stars{font-size:14px;margin-top:4px}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.play{max-width:640px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:16px}
+.ptop{display:flex;align-items:center;gap:12px}.ptop .bar{flex:1}
+.x{background:none;border:0;box-shadow:none;color:var(--mut);font-size:22px;padding:4px 8px}
+.hearts{font-weight:800;color:var(--red)}
+.pbody{flex:1;padding:24px 0}
+.pbody h2{margin:0 0 16px}
+.prompt{font-size:22px;font-weight:700;padding:14px;border:2px solid var(--ln);border-radius:14px;margin-bottom:14px;background:var(--card)}
+.opts button.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--ln);box-shadow:0 4px 0 var(--ln);text-transform:none;margin:10px 0;font-size:17px}
+.opt.ok{border-color:var(--g)!important;background:rgba(88,204,2,.18)!important}
+.opt.no{border-color:var(--red)!important;background:rgba(255,75,75,.15)!important}
+input.t{width:100%;font-size:18px;padding:14px;border-radius:14px;border:2px solid var(--ln);background:var(--card);color:var(--tx);margin-bottom:10px}
+.tile{background:var(--card);color:var(--tx);border:2px solid var(--ln);box-shadow:0 3px 0 var(--ln);text-transform:none;padding:8px 12px;margin:4px}
+.area{min-height:64px;border-bottom:2px solid var(--ln);border-top:2px solid var(--ln);padding:6px 0;margin-bottom:16px}
+.bank .ghost{visibility:hidden}
+.fb{position:sticky;bottom:0}
+.fbin{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px;border-radius:16px;margin-top:10px}
+.fbin.good{background:#d7ffb8;color:#3c7a00}.fbin.bad{background:#ffdfe0;color:#b02a2a}
+body.dark .fbin.good{background:#27410f;color:#b4f27a}body.dark .fbin.bad{background:#4a2328;color:#ffb3b3}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{width:100%;text-transform:none;font-size:14px;background:var(--card);color:var(--tx);border:2px solid var(--ln);box-shadow:0 3px 0 var(--ln)}
+.cols button.s{border-color:var(--b)}.cols button.d{visibility:hidden}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mem{height:84px;font-size:13px;padding:4px;text-transform:none;background:var(--b);box-shadow:0 4px 0 var(--bd)}
+.mem.open{background:var(--card);color:var(--tx);border:2px solid var(--b);box-shadow:none}
+.mem.matched{background:#d7ffb8;color:#3c7a00;box-shadow:none}
+.flash{height:220px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:800;border:2px solid var(--ln);border-radius:20px;background:var(--card);cursor:pointer;padding:16px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-size:12px}
+.badge{padding:10px;border-radius:12px;border:2px solid var(--ln)}.badge.off{opacity:.35;filter:grayscale(1)}.badge .i{font-size:30px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.big{font-size:56px;text-align:center}
+.center{text-align:center}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:12px 18px;border-radius:12px;z-index:20;font-weight:700}
+.conf{position:fixed;top:-30px;font-size:24px;animation:fall 2.4s linear forwards;z-index:30;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+select{font-size:15px;padding:8px;border-radius:10px;background:var(--card);color:var(--tx);border:2px solid var(--ln)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal .wd{font-size:12px;color:var(--mut);font-weight:700}
+.cd{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--ln)}
+.cd.l1{background:#b7eb8f;color:#2b2f36}.cd.l2{background:var(--g);color:#fff;font-weight:800}.cd.fz{background:var(--b);color:#fff}.cd.td{outline:3px solid var(--gold)}
+.wk{display:flex;justify-content:space-between;margin-top:8px;text-align:center;font-size:12px;color:var(--mut)}.wk div{flex:1}.wk span{display:block;font-size:20px}
+</style></head><body><div id="app"></div>
+<script src="data.js"></script>
 <script>
-const LV=[
-["Level 1: Survival basics",[["Hello","Merhaba"],["Good morning","Günaydın"],["Welcome","Hoş geldiniz"],["Where to?","Nereye?"],["Airport","Havalimanı"],["Left","Sol"],["Right","Sağ"],["Straight","Düz"],["Stop here, please","Lütfen burada durun"],["Thank you","Teşekkürler"],["How much?","Ne kadar?"],["Seat belt","Emniyet kemeri"]]],
-["Level 2: App and pickup",[["Your ride is here","Aracınız geldi"],["Destination","Varış noktası"],["Pickup point","Biniş noktası"],["Can you send your location?","Konumunuzu gönderebilir misiniz?"],["Luggage","Valiz"],["Booking","Rezervasyon"],["Cancel the trip","Yolculuğu iptal et"],["Rating","Puan"],["Phone","Telefon"],["Wrong address","Yanlış adres"],["I am waiting at the corner","Köşede bekliyorum"],["Trunk","Bagaj"]]],
-["Level 3: Routes and payment",[["Traffic is heavy","Trafik yoğun"],["Bridge","Köprü"],["Tunnel","Tünel"],["Shortcut","Kestirme yol"],["It will take thirty minutes","Otuz dakika sürecek"],["Fare","Ücret"],["Cash","Nakit"],["Credit card","Kredi kartı"],["Receipt","Fiş"],["Change","Bozuk para"],["Roadwork","Yol çalışması"],["We are stuck in traffic","Trafikte sıkıştık"]]],
-["Level 4: Tourism and problems",[["Sightseeing","Gezi"],["Ferry","Vapur"],["I recommend this restaurant","Bu restoranı öneririm"],["Where are you from?","Nerelisiniz?"],["Is it your first time in Istanbul?","İstanbul'a ilk gelişiniz mi?"],["Lost property","Kayıp eşya"],["You forgot your bag","Çantanızı unuttunuz"],["Air conditioning","Klima"],["Could you open the window?","Camı açar mısınız?"],["Complaint","Şikâyet"],["Old City","Tarihi Yarımada"],["Metro","Metro"]]],
-["Level 5: Professional service",[["I apologize for the inconvenience","Rahatsızlık için özür dilerim"],["Let me explain the price","Ücreti açıklayayım"],["The meter is running","Taksimetre çalışıyor"],["Fixed price","Sabit fiyat"],["Surge pricing","Yoğunluk fiyatlandırması"],["Please do not smoke in the car","Lütfen araçta sigara içmeyin"],["Are you feeling unwell?","Kendinizi kötü mü hissediyorsunuz?"],["I will call an ambulance","Ambulans çağırıyorum"],["There has been an accident","Kaza oldu"],["Would you like a bottle of water?","Su ister misiniz?"],["I can wait while you shop","Siz alışveriş yaparken bekleyebilirim"],["Thank you for riding with us","Bizimle yolculuk ettiğiniz için teşekkürler"]]]
-];
 const KEY="taxiEnglishDB";
-let db=JSON.parse(localStorage.getItem(KEY)||'{"users":{},"current":null}');
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
 const $=document.getElementById("app");
+if(typeof LV==="undefined"){$.innerHTML="<div class='card'>data.js not found. Keep it in the same folder as index.html.</div>";throw 0}
+let db=JSON.parse(localStorage.getItem(KEY)||"{}");db.users=db.users||{};
+db.settings=Object.assign({sound:true,rate:.85,dark:false},db.settings);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ds(new Date());
+const offs=n=>{const d=new Date();d.setDate(d.getDate()-n);return ds(d)};
 const shuf=a=>[...a].sort(()=>Math.random()-.5);
+const esc=s=>String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+const nrm=s=>s.toLowerCase().replace(/[.,?!']/g,"").replace(/\s+/g," ").trim();
 const me=()=>db.users[db.current];
-const today=()=>new Date().toISOString().slice(0,10);
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+const nl=i=>Math.floor(LV[i][1].length/4);
+const ALL=LV.flatMap(l=>l[1]);
+const TITLES=["Rookie","Driver","Pro Driver","City Guide","Istanbul Ace","Legend"];
+const AVS=["🚕","🚖","🧑‍✈️","🌉","🕌","⭐"];
+let tab="learn",S=null,T=null,G=null,O=null,M=null,F=null;
+function fix(u){u.xp=u.xp||0;u.streak=u.streak||0;u.last=u.last||"";u.done=u.done||{};u.weak=u.weak||{};u.badges=u.badges||[];
+ u.stats=u.stats||{ans:0,ok:0,lessons:0,games:0};u.best=u.best||{speed:0,memory:0};u.daily=u.daily||{d:today(),xp:0};u.av=u.av||"🚕";return u}
+Object.values(db.users).forEach(fix);
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=db.settings.rate;speechSynthesis.speak(u)}catch(e){}}
+let AC;function tone(f,d,t="sine",when=0){if(!db.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+when);o.stop(AC.currentTime+when+d)}catch(e){}}
+const sfx=k=>k=="ok"?(tone(660,.12),tone(880,.15,"sine",.12)):k=="bad"?tone(180,.3,"sawtooth"):(tone(523,.12),tone(659,.12,"sine",.12),tone(784,.25,"sine",.24));
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function confetti(){const e=["🎉","⭐","🚕","✨","🏆"];for(let i=0;i<36;i++){const s=document.createElement("span");s.className="conf";s.textContent=e[i%5];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3400)}}
+function applyTheme(){document.body.classList.toggle("dark",db.settings.dark)}applyTheme();
+
+const lvl=u=>Math.floor(u.xp/150)+1;
+const lvDone=(u,i)=>{for(let l=0;l<nl(i);l++)if(u.done[i+"-"+l]===undefined)return false;return true};
+const BADGES=[["first","🎯","First Ride","Complete 1 lesson",u=>u.stats.lessons>=1],["five","🚕","Regular","Complete 5 lessons",u=>u.stats.lessons>=5],
+["x1","⭐","100 XP","Earn 100 XP",u=>u.xp>=100],["x5","🌟","500 XP","Earn 500 XP",u=>u.xp>=500],["s3","🔥","On Fire","3-day streak",u=>u.streak>=3],["s7","🏆","Week Warrior","7-day streak",u=>u.streak>=7],
+["l1","🥇","Level 1 Done","Finish Level 1",u=>lvDone(u,0)],["l5","👑","Course Master","Finish Level 5",u=>lvDone(u,LV.length-1)],
+["sp","⚡","Speedster","Score 20 in Speed Round",u=>u.best.speed>=20],["me","🧠","Sharp Memory","Memory in 12 moves or fewer",u=>u.best.memory>0&&u.best.memory<=12],["pf","💯","Perfect","100% in a lesson",u=>Object.values(u.done).some(v=>v>=100)]];
+function checkBadges(u){BADGES.forEach(b=>{if(!u.badges.includes(b[0])&&b[4](u)){u.badges.push(b[0]);toast("🏅 Badge unlocked: "+b[2])}})}
+
+function unlocked(i){if(i==0)return true;return lvDone(me(),i-1)}
+function canPlay(i,l){return unlocked(i)&&(l==0||me().done[i+"-"+(l-1)]!==undefined)}
+function pool(){return LV.flatMap((L,i)=>unlocked(i)?L[1]:[])}
+const stars=a=>a>=90?"⭐⭐⭐":a>=70?"⭐⭐☆":"⭐☆☆";
 
 function login(){
- const names=Object.keys(db.users);
- $.innerHTML=`<div class="card"><h3>Select a user</h3>${names.map(n=>`<button class="alt opt" onclick="pick('${n}')">👤 ${n} — ${db.users[n].xp} XP</button>`).join("")||"<p>No users yet.</p>"}
- <h3>New user</h3><input id="nn" placeholder="Name" style="font-size:16px;padding:10px;width:60%"> <button onclick="addUser()">Add</button></div>
- <div class="card"><button class="alt" onclick="exp()">⬇ Export progress</button> <input type="file" id="imp" accept=".json" onchange="imp(event)"></div>`;
+ const ns=Object.keys(db.users);
+ $.innerHTML=`<main style="padding-top:30px"><div class="center"><div class="big">🚕</div><h1 style="color:var(--g);margin:0">Taxi English Istanbul</h1><p style="color:var(--mut)">Who is learning today?</p></div>
+ <div class="center"><button class="alt" onclick="setLang('${LANG()=='tr'?'en':'tr'}')">🌍 ${LANG()=='tr'?'English':'Türkçe'}</button></div><div class="card">${ns.map(n=>`<button class="alt" style="width:100%;text-align:left" onclick="pick('${esc(n)}')">${db.users[n].av} ${n} · ⭐ ${db.users[n].xp} XP · 🔥 ${db.users[n].streak}</button>`).join("")||"<p>No users yet. Create one below.</p>"}</div>
+ <div class="card"><b>New user</b><br><br><input class="t" id="nn" placeholder="Name"><button onclick="addUser()">Create</button></div>
+ <div class="card"><b>Import progress file</b><br><br><input type="file" accept=".json" onchange="imp(event)"></div></main>`;
 }
-function addUser(){const n=document.getElementById("nn").value.trim();if(!n)return;
- if(!db.users[n])db.users[n]={xp:0,streak:0,last:"",done:{},daily:{d:today(),xp:0}};pick(n)}
-function pick(n){db.current=n;save();home()}
+function addUser(){const n=document.getElementById("nn").value.replace(/[<>&"']/g,"").trim();if(!n)return;if(!db.users[n])db.users[n]=fix({});pick(n)}
+function pick(n){db.current=n;save();tab="learn";draw()}
 function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="taxi-english-progress.json";a.click()}
-function imp(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();login()}catch(x){alert("Invalid file")}};r.readAsText(f)}
+function imp(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.users)throw 0;db=d;db.settings=Object.assign({sound:true,rate:.85,dark:false},db.settings);Object.values(db.users).forEach(fix);save();applyTheme();db.current&&db.users[db.current]?draw():login()}catch(x){alert("Invalid file")}};r.readAsText(f)}
 
-function unlocked(i){if(i==0)return true;return [0,1,2].every(l=>me().done[(i-1)+"-"+l])}
-function home(){
- const u=me();if(u.daily.d!==today())u.daily={d:today(),xp:0};
- const pct=Math.min(100,u.daily.xp/50*100);
- $.innerHTML=`<div class="card"><div class="top"><span>👤 ${db.current}</span><span>🔥 ${u.streak}</span><span>⭐ ${u.xp} XP</span></div>
- <p>Daily goal: ${u.daily.xp}/50 XP</p><div class="bar"><i style="width:${pct}%"></i></div>
- <button class="alt" onclick="login()">Switch user</button> <button class="alt" onclick="exp()">⬇ Export</button></div>`+
- LV.map((L,i)=>{const ok=unlocked(i);return `<div class="card ${ok?'lv':'lock'}"><b>${L[0]}</b>${[0,1,2].map(l=>`<div><button ${ok?'':'disabled'} onclick="start(${i},${l})">${u.done[i+"-"+l]?"✅":"▶"} Lesson ${l+1}</button> <span>${u.done[i+"-"+l]?"Best: "+u.done[i+"-"+l]+"%":""}</span></div>`).join("")}
- <button class="alt" ${ok?'':'disabled'} onclick="study(${i})">📖 Study list</button></div>`}).join("");
+function draw(){
+ clearInterval(T);if(!me())return login();const u=me();
+ if(u.daily.d!==today())u.daily={d:today(),xp:0};
+ const c=tab=="learn"?learn():tab=="practice"?practice():tab=="games"?games():tab=="test"?testTab():profile();
+ $.innerHTML=`<header><span class="logo">🚕 Taxi English</span><span><span class="pill">🔥 ${liveStreak(u)}</span><span class="pill">⭐ ${u.xp}</span><span class="pill">${u.av}</span></span></header><main>${c}</main>
+ <nav>${[["learn","🏠","Learn"],["practice","🎯","Practice"],["games","🎮","Games"],["test","📝","Test"],["profile","👤","Profile"]].map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';draw()"><span>${t[1]}</span>${t[2]}</button>`).join("")}</nav>`;
+ window.scrollTo(0,0);
 }
-function study(i){$.innerHTML=`<div class="card"><h3>${LV[i][0]}</h3>${LV[i][1].map(p=>`<div>🔊 <a href="#" onclick="say('${p[0].replace(/'/g,"\\'")}');return false">${p[0]}</a> — ${p[1]}</div>`).join("")}<button onclick="home()">Back</button></div>`}
+function learn(){
+ const u=me();let h=streakMini()+`<div class="card"><div class="row"><b>Daily goal</b><span>${Math.min(u.daily.xp,50)}/50 XP ${u.daily.xp>=50?"✅":""}</span></div><div class="bar"><i style="width:${Math.min(100,u.daily.xp*2)}%"></i></div></div>`;
+ LV.forEach((L,i)=>{h+=`<div class="banner c${i%5}"><div><small>LEVEL ${i+1} ${unlocked(i)?"":"🔒"}</small><h3>${L[0].replace(/^Level \d+: /,"")}</h3></div><button onclick="study(${i})">📖</button></div><div class="path">`;
+  for(let l=0;l<nl(i);l++){const d=u.done[i+"-"+l],can=canPlay(i,l),cls=d!==undefined?"done":can?"cur":"lock",off=[0,38,0,-38][l%4];
+   h+=`<div class="node-row" style="transform:translateX(${off}px)"><button class="node ${cls}" ${can?"":"disabled"} onclick="startLesson(${i},${l})">${d!==undefined?"✓":can?"★":"🔒"}</button>${d!==undefined?`<div class="stars">${stars(d)}</div>`:""}</div>`}
+  h+="</div>"});
+ return h;
+}
+function study(i){$.innerHTML=`<main><button class="alt" onclick="draw()">← Back</button><div class="card"><h3>${LV[i][0]}</h3>${LV[i][1].map(p=>`<div class="row"><span><b>${p[0]}</b><br><small style="color:var(--mut)">${p[1]}</small></span><button class="alt" onclick="say('${esc(p[0])}')">🔊</button></div>`).join("")}</div></main>`}
 
-let Q=[],qi=0,hearts=5,right=0,cur=null;
-function start(i,l){
- const pool=LV[i][1],items=pool.slice(l*4,l*4+4);cur={i,l};
- Q=[];items.forEach(it=>{
-  const others=shuf(pool.filter(p=>p!==it)).slice(0,3);
-  Q.push({t:"en2tr",it,opts:shuf([it,...others]).map(p=>p[1]),ans:it[1],q:`What does "${it[0]}" mean?`});
-  Q.push({t:"tr2en",it,opts:shuf([it,...others]).map(p=>p[0]),ans:it[0],q:`How do you say in English: "${it[1]}"?`});
-  Q.push({t:"listen",it,opts:shuf([it,...others]).map(p=>p[0]),ans:it[0],q:"🔊 Listen and choose what you hear"});
- });
- Q=shuf(Q);qi=0;hearts=5;right=0;ask();
+function mcStep(it,pl,dir){const o=shuf(pl.filter(p=>p!==it)).slice(0,3);return{k:"mc",it,dir,say:dir,q:dir?`What does "${it[0]}" mean?`:`How do you say in English: "${it[1]}"?`,opts:shuf([it,...o]).map(p=>p[dir?1:0]),ans:dir?it[1]:it[0]}}
+function listenStep(it,pl){const o=shuf(pl.filter(p=>p!==it)).slice(0,3);return{k:"mc",it,listen:1,q:"Tap what you hear",opts:shuf([it,...o]).map(p=>p[0]),ans:it[0]}}
+function wordStep(it){return it[0].split(" ").length>=3?{k:"order",it}:{k:"type",it}}
+function startLesson(i,l){
+ const pl=LV[i][1],items=pl.slice(l*4,l*4+4);let st=[];
+ items.forEach(it=>{st.push(mcStep(it,pl,Math.random()<.5));st.push(listenStep(it,pl));st.push(wordStep(it))});
+ st=shuf(st);st.push({k:"match",items});
+ run(st,{free:false,end:w=>endLesson(w,i,l)});
 }
-function ask(){
- if(hearts<=0)return end(false);if(qi>=Q.length)return end(true);
- const q=Q[qi];
- $.innerHTML=`<div class="card"><div class="top"><span>${qi+1}/${Q.length}</span><span>❤️ ${hearts}</span></div>
- <div class="bar"><i style="width:${qi/Q.length*100}%"></i></div><h3>${q.q}</h3>
- ${q.t=="listen"?`<button class="alt" onclick="say('${q.ans.replace(/'/g,"\\'")}')">🔊 Play</button>`:""}
- ${q.opts.map((o,k)=>`<button class="alt opt" onclick="check(${k})">${o}</button>`).join("")}<div id="fb"></div></div>`;
- if(q.t=="listen")say(q.ans);
+function run(steps,o){S={steps,n0:steps.length,idx:0,hearts:5,right:0,mis:0,free:o.free,end:o.end};next()}
+function quit(){if(confirm("Quit? Progress in this session will be lost.")){clearInterval(T);draw()}}
+function next(){if(!S.free&&S.hearts<=0)return S.end(false);if(S.idx>=S.steps.length)return S.end(true);step()}
+function frame(b){$.innerHTML=`<div class="play"><div class="ptop"><button class="x" onclick="quit()">✕</button><div class="bar"><i style="width:${S.idx/S.steps.length*100}%"></i></div><span class="hearts" id="hp">${S.free?"∞":"❤️ "+S.hearts}</span></div><div class="pbody">${b}</div><div id="fb" class="fb"></div></div>`}
+function rec(it,g){const u=me();u.stats.ans++;if(g){u.stats.ok++;if(u.weak[it[0]]){u.weak[it[0]]--;if(u.weak[it[0]]<=0)delete u.weak[it[0]]}}else u.weak[it[0]]=(u.weak[it[0]]||0)+1}
+function fbk(g,txt){document.getElementById("fb").innerHTML=`<div class="fbin ${g?"good":"bad"}"><div><b>${g?["Great!","Perfect!","Well done!","Excellent!"][Math.floor(Math.random()*4)]:"Correct answer:"}</b><div>${txt}</div></div><button class="${g?"":"red"}" onclick="adv()">Continue</button></div>`}
+function hurt(){if(!S.free){S.hearts--;const h=document.getElementById("hp");if(h)h.textContent="❤️ "+S.hearts}}
+function answer(g,it,txt){rec(it,g);if(g){S.right++;sfx("ok")}else{S.mis++;hurt();sfx("bad");if(!S.free)S.steps.push(S.steps[S.idx])}fbk(g,txt)}
+function adv(){S.idx++;next()}
+function step(){
+ const s=S.steps[S.idx];
+ if(s.k=="mc"){
+  frame(`<h2>${s.q}</h2>${s.listen?`<div class="center"><button class="blue" style="font-size:34px;padding:22px 34px" onclick="say('${esc(s.ans)}')">🔊</button></div>`:s.say?`<button class="alt" onclick="say('${esc(s.it[0])}')">🔊 Hear it</button>`:""}<div class="opts">${s.opts.map((o,k)=>`<button class="opt" onclick="pickMC(${k})">${o}</button>`).join("")}</div>`);
+  if(s.listen)say(s.ans);
+ }else if(s.k=="type"){
+  frame(`<h2>Write this in English</h2><div class="prompt">${s.it[1]}</div><input class="t" id="ti" autocomplete="off" autocapitalize="off" onkeydown="if(event.key=='Enter')chkType()"><button onclick="chkType()">Check</button>`);
+  document.getElementById("ti").focus();
+ }else if(s.k=="order"){
+  const w=s.it[0].split(" ");O={w,sel:[],bank:shuf(w.map((x,i)=>i)),lock:false};
+  frame(`<h2>Build the sentence</h2><div class="prompt">${s.it[1]}</div><div class="area" id="oa"></div><div class="bank" id="ob"></div><button id="oc" onclick="chkOrder()" disabled>Check</button>`);drawOrder();
+ }else if(s.k=="match"){
+  M={L:shuf(s.items.map(p=>p[0])),R:shuf(s.items.map(p=>p[1])),sl:null,sr:null,done:[],lock:false};
+  frame(`<h2>Match the pairs</h2><div class="cols" id="mt"></div>`);drawMatch();
+ }
 }
-function check(k){
- const q=Q[qi],good=q.opts[k]===q.ans;
- if(good){right++;say(q.it[0])}else{hearts--;Q.push(q)}
- document.getElementById("fb").innerHTML=good?`<p class="ok">✅ Correct!</p>`:`<p class="bad">❌ Answer: ${q.ans}</p>`;
- document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
- const n=document.createElement("button");n.textContent="Continue";n.onclick=()=>{qi++;ask()};document.getElementById("fb").appendChild(n);
+function pickMC(k){const s=S.steps[S.idx],bs=document.querySelectorAll(".opt");bs.forEach(b=>b.disabled=true);
+ const g=s.opts[k]===s.ans;bs[k].classList.add(g?"ok":"no");if(!g)bs[s.opts.indexOf(s.ans)].classList.add("ok");answer(g,s.it,s.ans)}
+function chkType(){const s=S.steps[S.idx],i=document.getElementById("ti");if(!i.value.trim())return;i.disabled=true;document.querySelector(".pbody button").disabled=true;
+ const g=nrm(i.value)==nrm(s.it[0]);answer(g,s.it,s.it[0])}
+function drawOrder(){document.getElementById("oa").innerHTML=O.sel.map(i=>`<button class="tile" onclick="unsel(${i})">${O.w[i]}</button>`).join("");
+ document.getElementById("ob").innerHTML=O.bank.map(i=>`<button class="tile ${O.sel.includes(i)?"ghost":""}" onclick="sel(${i})">${O.w[i]}</button>`).join("");
+ document.getElementById("oc").disabled=O.sel.length!=O.w.length}
+function sel(i){if(O.lock||O.sel.includes(i))return;O.sel.push(i);drawOrder()}
+function unsel(i){if(O.lock)return;O.sel=O.sel.filter(x=>x!=i);drawOrder()}
+function chkOrder(){O.lock=true;document.getElementById("oc").disabled=true;const s=S.steps[S.idx];
+ const g=nrm(O.sel.map(i=>O.w[i]).join(" "))==nrm(s.it[0]);answer(g,s.it,s.it[0])}
+function drawMatch(){document.getElementById("mt").innerHTML=
+ `<div>${M.L.map((x,i)=>`<button class="${M.done.includes(x)?"d":M.sl===i?"s":""}" onclick="mL(${i})">${x}</button>`).join("")}</div>`+
+ `<div>${M.R.map((x,i)=>{const en=S.steps[S.idx].items.find(p=>p[1]==x)[0];return `<button class="${M.done.includes(en)?"d":M.sr===i?"s":""}" onclick="mR(${i})">${x}</button>`}).join("")}</div>`}
+function mL(i){if(M.lock)return;M.sl=i;say(M.L[i]);mchk()}
+function mR(i){if(M.lock)return;M.sr=i;mchk()}
+function mchk(){drawMatch();if(M.sl===null||M.sr===null)return;
+ const it=S.steps[S.idx].items.find(p=>p[0]==M.L[M.sl]),g=it[1]==M.R[M.sr];
+ rec(it,g);
+ if(g){M.done.push(it[0]);sfx("ok")}else{S.mis++;hurt();sfx("bad");if(!S.free&&S.hearts<=0)return S.end(false)}
+ M.sl=M.sr=null;drawMatch();
+ if(M.done.length==S.steps[S.idx].items.length){M.lock=true;S.right++;fbk(true,"All pairs matched")}}
+
+function result(icon,title,lines,btns){$.innerHTML=`<main style="padding-top:60px" class="center"><div class="big">${icon}</div><h1>${title}</h1><div class="card">${lines.join("<br>")}</div>${btns}</main>`}
+function endLesson(win,i,l){
+ const u=me();
+ if(!win){sfx("bad");return result("💔","Out of hearts",["Review the study list and try again."],`<button onclick="startLesson(${i},${l})">Try again</button><button class="alt" onclick="draw()">Back</button>`)}
+ const acc=Math.max(0,Math.round((S.n0-S.mis)/S.n0*100)),xp=10+S.right*2+(S.mis==0?10:0),k=i+"-"+l;
+ addXP(u,xp);u.done[k]=Math.max(u.done[k]||0,acc);u.stats.lessons++;checkBadges(u);save();sfx("win");confetti();
+ const nxt=l+1<nl(i)?`<button onclick="startLesson(${i},${l+1})">Next lesson</button>`:"";
+ result("🎉","Lesson complete!",[`<b>+${xp} XP</b>`,`Accuracy: ${acc}% ${stars(acc)}`,l+1==nl(i)?"Level finished! 🏁":""],nxt+`<button class="alt" onclick="draw()">Back to path</button>`);
 }
-function end(win){
- const u=me();let xp=0,pct=Math.round(right/12*100);
- if(win){xp=10+right*2+(hearts==5?10:0);u.xp+=xp;if(u.daily.d!==today())u.daily={d:today(),xp:0};u.daily.xp+=xp;
-  const k=cur.i+"-"+cur.l;u.done[k]=Math.max(u.done[k]||0,Math.min(100,pct));
-  if(u.last!==today()){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);u.streak=u.last===y?u.streak+1:1;u.last=today()}}
- save();
- $.innerHTML=`<div class="card"><h2>${win?"🎉 Lesson complete!":"💔 Out of hearts"}</h2><p>${win?`+${xp} XP · Accuracy ${pct}%`:"Try again — practice makes perfect."}</p><button onclick="home()">Continue</button></div>`;
+
+function practice(){
+ const u=me(),wk=Object.keys(u.weak).length;
+ return `<div class="card"><h3>🔁 Review weak words</h3><p style="color:var(--mut)">${wk?wk+" word(s) need practice.":"No weak words yet. Nice!"}</p><button ${wk?"":"disabled"} onclick="reviewWeak()">Start review</button></div>
+ <div class="card"><h3>🎧 Listening challenge</h3><p style="color:var(--mut)">8 audio questions. No hearts lost.</p><button class="blue" onclick="listenChallenge()">Start</button></div>
+ <div class="card"><h3>🃏 Flashcards</h3>${LV.map((L,i)=>`<button class="alt" ${unlocked(i)?"":"disabled"} onclick="flashStart(${i})">Level ${i+1}</button>`).join("")}</div>
+ <div class="card"><h3>📖 Study lists</h3>${LV.map((L,i)=>`<button class="alt" ${unlocked(i)?"":"disabled"} onclick="study(${i})">Level ${i+1}</button>`).join("")}</div>`;
 }
-db.current&&db.users[db.current]?home():login();
+function reviewWeak(){const u=me();const items=shuf(Object.keys(u.weak).map(k=>ALL.find(p=>p[0]==k)).filter(Boolean)).slice(0,8);const st=[];
+ items.forEach(it=>{st.push(mcStep(it,ALL,Math.random()<.5));st.push(wordStep(it))});
+ run(shuf(st),{free:true,end:w=>{const xp=S.right*2;addXP(u,xp);checkBadges(u);save();sfx("win");result("🔁","Review done",[`<b>+${xp} XP</b>`,`${Object.keys(u.weak).length} weak word(s) left`],`<button onclick="draw()">Done</button>`)}})}
+function listenChallenge(){const u=me(),p=pool(),items=shuf(p).slice(0,8);
+ run(items.map(it=>listenStep(it,p)),{free:true,end:w=>{const xp=S.right*3;addXP(u,xp);u.stats.games++;checkBadges(u);save();sfx("win");confetti();result("🎧","Challenge complete",[`Score: ${S.right}/${S.n0}`,`<b>+${xp} XP</b>`],`<button onclick="listenChallenge()">Again</button><button class="alt" onclick="draw()">Back</button>`)}})}
+function flashStart(i){F={deck:shuf(LV[i][1]),idx:0,flip:false,good:0};flashDraw()}
+function flashDraw(){
+ if(F.idx>=F.deck.length){const u=me();addXP(u,5);checkBadges(u);save();sfx("win");return result("🃏","Deck finished",[`Got it: ${F.good}/${F.deck.length}`,"<b>+5 XP</b>"],`<button onclick="draw()">Done</button>`)}
+ const c=F.deck[F.idx];
+ $.innerHTML=`<div class="play"><div class="ptop"><button class="x" onclick="draw()">✕</button><div class="bar"><i style="width:${F.idx/F.deck.length*100}%"></i></div></div>
+ <div class="pbody"><div class="flash" onclick="F.flip=!F.flip;if(F.flip)say('${esc(c[0])}');flashDraw()">${F.flip?c[1]:c[0]}</div><p class="center" style="color:var(--mut)">Tap the card to flip</p>
+ <div class="center"><button class="alt" onclick="say('${esc(c[0])}')">🔊</button><button class="red" onclick="rec(F.deck[F.idx],false);F.idx++;F.flip=false;flashDraw()">Again</button><button onclick="rec(F.deck[F.idx],true);F.good++;F.idx++;F.flip=false;flashDraw()">Got it</button></div></div></div>`}
+
+function games(){const u=me();return `<div class="card"><h3>⚡ Speed Round</h3><p style="color:var(--mut)">60 seconds. Translate as many as you can. Wrong answer = −3 seconds. Best: ${u.best.speed}</p><button onclick="speedStart()">Play</button></div>
+ <div class="card"><h3>🧠 Memory Match</h3><p style="color:var(--mut)">Match English and Turkish cards. Best: ${u.best.memory?u.best.memory+" moves":"-"}</p><button class="blue" onclick="memStart()">Play</button></div>
+ <div class="card"><h3>🎧 Listening challenge</h3><p style="color:var(--mut)">Hear it, pick it.</p><button class="alt" onclick="listenChallenge()">Play</button></div>`}
+function speedStart(){G={t:60,score:0,combo:0,p:pool(),lock:false};T=setInterval(()=>{G.t--;const e=document.getElementById("tm");if(e)e.textContent="⏱ "+G.t;if(G.t<=0)speedEnd()},1000);speedQ()}
+function speedQ(){const it=G.p[Math.floor(Math.random()*G.p.length)],dir=Math.random()<.5,s=mcStep(it,G.p,dir);G.s=s;G.lock=false;
+ $.innerHTML=`<div class="play"><div class="ptop"><button class="x" onclick="quit()">✕</button><b id="tm">⏱ ${G.t}</b><span style="margin-left:auto;font-weight:800">Score ${G.score} · Combo ${G.combo}🔥</span></div><div class="pbody"><h2>${s.q}</h2><div class="opts">${s.opts.map((o,k)=>`<button class="opt" onclick="speedPick(${k})">${o}</button>`).join("")}</div></div></div>`}
+function speedPick(k){if(G.lock)return;G.lock=true;const g=G.s.opts[k]===G.s.ans,bs=document.querySelectorAll(".opt");bs[k].classList.add(g?"ok":"no");
+ if(g){G.score+=G.combo>=3?2:1;G.combo++;sfx("ok")}else{G.combo=0;G.t-=3;rec(G.s.it,false);sfx("bad")}
+ setTimeout(()=>{if(G.t>0)speedQ()},450)}
+function speedEnd(){clearInterval(T);const u=me(),xp=G.score*3;addXP(u,xp);u.stats.games++;const nb=G.score>u.best.speed;if(nb)u.best.speed=G.score;checkBadges(u);save();sfx("win");confetti();
+ result("⚡","Time's up!",[`Score: <b>${G.score}</b> ${nb?"🏅 New best!":""}`,`<b>+${xp} XP</b>`],`<button onclick="speedStart()">Play again</button><button class="alt" onclick="draw()">Back</button>`)}
+function memStart(){const it=shuf(pool()).slice(0,6);
+ G={cards:shuf([...it.map(p=>({id:p[0],t:p[0],en:1})),...it.map(p=>({id:p[0],t:p[1]}))]),open:[],ok:[],moves:0,lock:false};memDraw()}
+function memDraw(){$.innerHTML=`<div class="play"><div class="ptop"><button class="x" onclick="draw()">✕</button><b>Moves: ${G.moves}</b></div><div class="pbody"><div class="grid3">${G.cards.map((c,i)=>{const o=G.open.includes(i),m=G.ok.includes(i);return `<button class="mem ${m?"matched":o?"open":""}" onclick="memFlip(${i})">${o||m?c.t:"❓"}</button>`}).join("")}</div></div></div>`}
+function memFlip(i){if(G.lock||G.open.includes(i)||G.ok.includes(i))return;G.open.push(i);if(G.cards[i].en)say(G.cards[i].t);memDraw();
+ if(G.open.length==2){G.moves++;const[a,b]=G.open;
+  if(G.cards[a].id==G.cards[b].id){G.ok.push(a,b);G.open=[];sfx("ok");memDraw();if(G.ok.length==12)memEnd()}
+  else{G.lock=true;sfx("bad");setTimeout(()=>{G.open=[];G.lock=false;memDraw()},1000)}}}
+function memEnd(){const u=me(),xp=Math.max(10,50-(G.moves-6)*3);addXP(u,xp);u.stats.games++;const nb=!u.best.memory||G.moves<u.best.memory;if(nb)u.best.memory=G.moves;checkBadges(u);save();sfx("win");confetti();
+ setTimeout(()=>result("🧠","All pairs found!",[`Moves: <b>${G.moves}</b> ${nb?"🏅 New best!":""}`,`<b>+${xp} XP</b>`],`<button onclick="memStart()">Play again</button><button class="alt" onclick="draw()">Back</button>`),700)}
+
+function profile(){
+ const u=me(),L=lvl(u),into=u.xp%150,acc=u.stats.ans?Math.round(u.stats.ok/u.stats.ans*100):0;
+ const board=Object.entries(db.users).sort((a,b)=>b[1].xp-a[1].xp);
+ return `<div class="card center"><div class="big">${u.av}</div><h2 style="margin:0">${db.current}</h2><div style="color:var(--mut)">Level ${L} · ${TITLES[Math.min(L-1,5)]}</div>
+ <div class="bar" style="margin:12px 0 4px"><i style="width:${into/1.5}%"></i></div><small>${into}/150 XP to next level</small><br>${AVS.map(a=>`<button class="alt" style="padding:6px 10px" onclick="me().av='${a}';save();draw()">${a}</button>`).join("")}</div>
+ <div class="card"><div class="row"><span>⭐ Total XP</span><b>${u.xp}</b></div><div class="row"><span>🔥 Streak</span><b>${liveStreak(u)} days</b></div><div class="row"><span>✅ Lessons</span><b>${u.stats.lessons}</b></div><div class="row"><span>🎯 Accuracy</span><b>${acc}%</b></div><div class="row"><span>🎮 Games played</span><b>${u.stats.games}</b></div></div>
+ <div class="card"><h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="badge ${u.badges.includes(b[0])?"":"off"}"><div class="i">${b[1]}</div><b>${b[2]}</b><br>${b[3]}</div>`).join("")}</div></div>
+ <div class="card"><h3>🏁 Leaderboard</h3>${board.map((e,i)=>`<div class="row"><span>${i+1}. ${e[1].av} ${e[0]}</span><b>${e[1].xp} XP</b></div>`).join("")}</div>
+ <div class="card"><h3>Settings</h3><div class="row"><span>Sound effects</span><button class="alt" onclick="db.settings.sound=!db.settings.sound;save();draw()">${db.settings.sound?"On":"Off"}</button></div>
+ <div class="row"><span>Dark mode</span><button class="alt" onclick="db.settings.dark=!db.settings.dark;applyTheme();save();draw()">${db.settings.dark?"On":"Off"}</button></div>
+ <div class="row"><span>Language</span><select onchange="setLang(this.value)"><option value="en" ${LANG()=="en"?"selected":""}>English</option><option value="tr" ${LANG()=="tr"?"selected":""}>Türkçe</option></select></div>
+ <div class="row"><span>Speech speed</span><select onchange="db.settings.rate=+this.value;save();say('Hello, where to?')"><option value=".6" ${db.settings.rate==.6?"selected":""}>Slow</option><option value=".85" ${db.settings.rate==.85?"selected":""}>Normal</option><option value="1" ${db.settings.rate==1?"selected":""}>Fast</option></select></div></div>
+ <div class="card"><button class="alt" onclick="exp()">⬇ Export</button><button class="alt" onclick="db.current=null;save();login()">Switch user</button><button class="red" onclick="if(confirm('Reset all progress for this user?')){db.users[db.current]=fix({av:me().av});save();draw()}">Reset</button><br><br><input type="file" accept=".json" onchange="imp(event)"></div>`;
+}
+
+/* ===== TEST MODE ===== */
+let TQ=null;
+const ALLLV=LV.flatMap((L,i)=>L[1].map(it=>({it,lv:i})));
+BADGES.push(["tp","📝","Test Passer","Pass a test with 70%+",u=>(u.tests||[]).some(t=>t.p>=70&&t.m!="Placement")]);
+BADGES.push(["tx","🎓","Exam Ace","Score 95%+ in a test",u=>(u.tests||[]).some(t=>t.p>=95&&t.m!="Placement")]);
+const tLabel=m=>m>=0?"Level "+(m+1):m==-1?"Final exam":"Placement";
+function testTab(){
+ const u=me();u.tests=u.tests||[];
+ const hist=u.tests.slice(-8).reverse().map(t=>`<div class="row"><span>${t.d} · ${t.m}</span><b>${t.s}/${t.t} (${t.p}%) ${t.m=="Placement"?"":t.p>=70?"✅":"❌"}</b></div>`).join("")||"<p style='color:var(--mut)'>No tests taken yet.</p>";
+ return `<div class="card"><h3>📝 Level test</h3><p style="color:var(--mut)">20 questions. No feedback until the end. Pass mark: 70%.</p>${LV.map((L,i)=>`<button class="alt" ${unlocked(i)?"":"disabled"} onclick="testStart(${i})">Level ${i+1}</button>`).join("")}</div>
+ <div class="card"><h3>🎓 Final exam</h3><p style="color:var(--mut)">30 questions from all five levels.</p><button onclick="testStart(-1)">Start exam</button></div>
+ <div class="card"><h3>🧭 Placement test</h3><p style="color:var(--mut)">25 questions (5 per level). Find your best starting level.</p><button class="blue" onclick="testStart(-2)">Start placement</button></div>
+ <div class="card"><h3>History</h3>${hist}</div>`;
+}
+function tQuestion(it,lv){
+ const pl=LV[lv][1],r=Math.random(),o=()=>shuf(pl.filter(p=>p!==it)).slice(0,3);
+ if(it[0].split(" ").length<3&&r<.25)return{kind:"type",it,lv,q:"Write this in English",prompt:it[1],ans:it[0]};
+ if(r<.5)return{kind:"mc",listen:1,it,lv,q:"Tap what you hear",opts:shuf([it,...o()]).map(p=>p[0]),ans:it[0]};
+ const dir=Math.random()<.5;
+ return{kind:"mc",it,lv,q:dir?`What does "${it[0]}" mean?`:`How do you say in English: "${it[1]}"?`,opts:shuf([it,...o()]).map(p=>p[dir?1:0]),ans:dir?it[1]:it[0]};
+}
+function testStart(m){
+ let L;
+ if(m>=0)L=shuf(LV[m][1].map(it=>({it,lv:m}))).slice(0,20);
+ else if(m==-1)L=shuf(ALLLV).slice(0,30);
+ else L=shuf(LV.flatMap((_,i)=>shuf(LV[i][1].map(it=>({it,lv:i}))).slice(0,5)));
+ TQ={m,qs:L.map(x=>tQuestion(x.it,x.lv)),i:0,res:[],t0:Date.now()};testQ();
+}
+function testQ(){
+ if(TQ.i>=TQ.qs.length)return testEnd();
+ const q=TQ.qs[TQ.i];let b;
+ if(q.kind=="mc")b=`<h2>${q.q}</h2>${q.listen?`<div class="center"><button class="blue" style="font-size:34px;padding:22px 34px" onclick="say('${esc(q.ans)}')">🔊</button></div>`:""}<div class="opts">${q.opts.map((o,k)=>`<button class="opt" onclick="tAns(TQ.qs[TQ.i].opts[${k}])">${o}</button>`).join("")}</div>`;
+ else b=`<h2>${q.q}</h2><div class="prompt">${q.prompt}</div><input class="t" id="ti" autocomplete="off" autocapitalize="off" onkeydown="if(event.key=='Enter')tAns(this.value)"><button onclick="tAns(document.getElementById('ti').value)">Next</button>`;
+ $.innerHTML=`<div class="play"><div class="ptop"><button class="x" onclick="if(confirm('Quit the test? Your answers will be lost.'))draw()">✕</button><div class="bar"><i style="width:${TQ.i/TQ.qs.length*100}%"></i></div><b>${TQ.i+1}/${TQ.qs.length}</b></div><div class="pbody">${b}<button class="alt" style="margin-top:14px" onclick="tAns('')">Skip</button></div></div>`;
+ if(q.listen)say(q.ans);else if(q.kind=="type"){const e=document.getElementById("ti");if(e)e.focus()}
+}
+function tAns(v){
+ const q=TQ.qs[TQ.i],ok=q.kind=="type"?nrm(v||"")==nrm(q.ans):v===q.ans;
+ TQ.res.push({q,v,ok});rec(q.it,ok);TQ.i++;testQ();
+}
+function testEnd(){
+ const u=me();u.tests=u.tests||[];
+ const t=TQ.res.length,s=TQ.res.filter(r=>r.ok).length,p=Math.round(s/t*100),sec=Math.round((Date.now()-TQ.t0)/1000),lab=tLabel(TQ.m);
+ const pass=p>=70,placement=TQ.m==-2;
+ const xp=s*2+(pass&&!placement?30:0);
+ addXP(u,xp);u.stats.games++;u.tests.push({d:today(),m:lab,s,t,p});u.tests=u.tests.slice(-20);
+ checkBadges(u);save();
+ let extra="";
+ if(placement){
+  const per=LV.map((_,i)=>TQ.res.filter(r=>r.q.lv==i));
+  const sc=per.map(a=>a.filter(r=>r.ok).length);
+  let rc=LV.length-1;for(let i=0;i<LV.length;i++){if(sc[i]<4){rc=i;break}}
+  extra=`<div class="card"><h3>Recommended start: Level ${rc+1}</h3>${sc.map((x,i)=>`<div class="row"><span>Level ${i+1}</span><b>${x}/${per[i].length}</b></div>`).join("")}</div>`;
+ }
+ const wrong=TQ.res.filter(r=>!r.ok);
+ const rev=wrong.length?`<div class="card"><h3>Review your mistakes</h3>${wrong.map(r=>`<div class="row"><span><b>${r.q.it[0]}</b><br><small style="color:var(--mut)">${r.q.it[1]}</small><br><small>Your answer: ${r.v||"(skipped)"}</small></span><button class="alt" onclick="say('${esc(r.q.it[0])}')">🔊</button></div>`).join("")}</div>`:`<div class="card center"><b>Perfect, no mistakes! 💯</b></div>`;
+ sfx(pass||placement?"win":"bad");if(pass&&!placement)confetti();
+ $.innerHTML=`<main style="padding-top:40px"><div class="center"><div class="big">${placement?"🧭":pass?"🎓":"📘"}</div><h1>${lab} test</h1><h2>${s}/${t} · ${p}%</h2>
+ <p style="color:var(--mut)">${placement?"Placement complete":pass?"Passed! +30 bonus XP":"Pass mark is 70%. Review and try again."} · ⏱ ${Math.floor(sec/60)}m ${sec%60}s · <b>+${xp} XP</b></p></div>${extra}${rev}
+ <div class="center"><button onclick="testStart(${TQ.m})">Retake</button><button class="alt" onclick="tab='test';draw()">Back to tests</button></div></main>`;
+}
+
+/* ===== LANGUAGE (EN / TR) ===== */
+const LANG=()=>db.settings.lang||"en";
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const TITLES_TR={"Rookie":"Çaylak","Driver":"Sürücü","Pro Driver":"Usta Sürücü","City Guide":"Şehir Rehberi","Istanbul Ace":"İstanbul Ustası","Legend":"Efsane"};
+const TRD={
+"🚕 Taxi English":"🚕 Taksi İngilizcesi","Taxi English Istanbul":"İstanbul Taksi İngilizcesi","Who is learning today?":"Bugün kim öğreniyor?",
+"No users yet. Create one below.":"Henüz kullanıcı yok. Aşağıdan oluşturun.","New user":"Yeni kullanıcı","Create":"Oluştur","Import progress file":"İlerleme dosyasını içe aktar",
+"Invalid file":"Geçersiz dosya","Learn":"Öğren","Practice":"Pratik","Games":"Oyunlar","Test":"Test","Profile":"Profil","Daily goal":"Günlük hedef",
+"Survival basics":"Temel ifadeler","App and pickup":"Uygulama ve yolcu alma","Routes and payment":"Güzergâh ve ödeme","Tourism and problems":"Turizm ve sorunlar","Professional service":"Profesyonel hizmet",
+"← Back":"← Geri","Back":"Geri","Great!":"Harika!","Perfect!":"Mükemmel!","Well done!":"Aferin!","Excellent!":"Çok iyi!","Correct answer:":"Doğru cevap:",
+"Continue":"Devam","Check":"Kontrol et","Skip":"Atla","Next":"İleri","🔊 Hear it":"🔊 Dinle","Tap what you hear":"Duyduğunu seç","Write this in English":"Bunu İngilizce yaz",
+"Build the sentence":"Cümleyi oluştur","Match the pairs":"Eşleri eşleştir","All pairs matched":"Tüm eşler eşleşti",
+"Lesson complete!":"Ders tamamlandı!","Out of hearts":"Canların bitti","Review the study list and try again.":"Çalışma listesine bak ve tekrar dene.",
+"Try again":"Tekrar dene","Back to path":"Yola dön","Next lesson":"Sonraki ders","Level finished! 🏁":"Seviye bitti! 🏁",
+"Quit? Progress in this session will be lost.":"Çıkılsın mı? Bu oturumdaki ilerleme kaybolacak.",
+"🔁 Review weak words":"🔁 Zayıf kelimeleri tekrar et","No weak words yet. Nice!":"Henüz zayıf kelime yok. Harika!","Start review":"Tekrarı başlat",
+"🎧 Listening challenge":"🎧 Dinleme meydan okuması","8 audio questions. No hearts lost.":"8 sesli soru. Can kaybetmezsin.","Start":"Başla",
+"🃏 Flashcards":"🃏 Bilgi kartları","📖 Study lists":"📖 Çalışma listeleri","Review done":"Tekrar tamamlandı","Done":"Tamam",
+"Challenge complete":"Meydan okuma tamamlandı","Again":"Tekrar","Tap the card to flip":"Çevirmek için karta dokun","Got it":"Anladım","Deck finished":"Deste bitti",
+"⚡ Speed Round":"⚡ Hız Turu","Play":"Oyna","🧠 Memory Match":"🧠 Hafıza Eşleştirme","Hear it, pick it.":"Dinle ve seç.","Time's up!":"Süre doldu!",
+"Play again":"Tekrar oyna","All pairs found!":"Tüm eşler bulundu!","Score:":"Puan:","Moves:":"Hamle:","🏅 New best!":"🏅 Yeni rekor!",
+"⭐ Total XP":"⭐ Toplam XP","🔥 Streak":"🔥 Seri","✅ Lessons":"✅ Dersler","🎯 Accuracy":"🎯 Doğruluk","🎮 Games played":"🎮 Oynanan oyun",
+"Badges":"Rozetler","🏁 Leaderboard":"🏁 Skor tablosu","Settings":"Ayarlar","Sound effects":"Ses efektleri","Dark mode":"Karanlık mod","Language":"Dil",
+"Speech speed":"Konuşma hızı","On":"Açık","Off":"Kapalı","Slow":"Yavaş","Fast":"Hızlı","⬇ Export":"⬇ Dışa aktar","Switch user":"Kullanıcı değiştir","Reset":"Sıfırla",
+"Reset all progress for this user?":"Bu kullanıcının tüm ilerlemesi sıfırlansın mı?",
+"First Ride":"İlk Yolculuk","Regular":"Müdavim","On Fire":"Alev Alev","Week Warrior":"Hafta Savaşçısı","Course Master":"Kurs Ustası","Speedster":"Hız Ustası",
+"Sharp Memory":"Keskin Hafıza","Perfect":"Kusursuz","Test Passer":"Test Başarısı","Exam Ace":"Sınav Ustası",
+"Complete 1 lesson":"1 ders tamamla","Complete 5 lessons":"5 ders tamamla","Earn 100 XP":"100 XP kazan","Earn 500 XP":"500 XP kazan",
+"3-day streak":"3 günlük seri","7-day streak":"7 günlük seri","Score 20 in Speed Round":"Hız Turunda 20 puan al","Memory in 12 moves or fewer":"Hafızada 12 hamle veya daha az",
+"100% in a lesson":"Bir derste %100","Pass a test with 70%+":"Testi %70+ ile geç","Score 95%+ in a test":"Testte %95+ al",
+"📝 Level test":"📝 Seviye testi","20 questions. No feedback until the end. Pass mark: 70%.":"20 soru. Sonuçlar sonda gösterilir. Geçme notu: %70.",
+"🎓 Final exam":"🎓 Final sınavı","30 questions from all five levels.":"Beş seviyenin tamamından 30 soru.","Start exam":"Sınavı başlat",
+"🧭 Placement test":"🧭 Seviye belirleme testi","25 questions (5 per level). Find your best starting level.":"25 soru (seviye başına 5). En uygun başlangıç seviyeni bul.",
+"Start placement":"Testi başlat","History":"Geçmiş","No tests taken yet.":"Henüz test çözülmedi.","Quit the test? Your answers will be lost.":"Testten çıkılsın mı? Cevapların kaybolacak.",
+"Final exam":"Final sınavı","Placement":"Seviye belirleme","Placement complete":"Seviye belirleme tamamlandı","Passed! +30 bonus XP":"Geçtin! +30 bonus XP",
+"Pass mark is 70%. Review and try again.":"Geçme notu %70. Gözden geçir ve tekrar dene.","Review your mistakes":"Hatalarını gözden geçir",
+"Perfect, no mistakes! 💯":"Kusursuz, hiç hata yok! 💯","Retake":"Tekrar çöz","Back to tests":"Testlere dön","(skipped)":"(atlandı)"
+};
+const TRR=[
+[/^🏅 Badge unlocked: (.+)$/,m=>"🏅 Rozet kazanıldı: "+trCore(m[1])],
+[/^LEVEL (\d+)( 🔒)?$/,m=>"SEVİYE "+m[1]+(m[2]||"")],
+[/^Level (\d+): (.+)$/,m=>"Seviye "+m[1]+": "+trCore(m[2])],
+[/^Level (\d+) · (.+)$/,m=>"Seviye "+m[1]+" · "+(TITLES_TR[m[2]]||m[2])],
+[/^Level (\d+) Done$/,m=>"Seviye "+m[1]+" Tamam"],
+[/^Finish Level (\d+)$/,m=>"Seviye "+m[1]+"'i bitir"],
+[/^Level (\d+)$/,m=>"Seviye "+m[1]],
+[/^Recommended start: Level (\d+)$/,m=>"Önerilen başlangıç: Seviye "+m[1]],
+[/^What does "(.*)" mean\?$/,m=>"\""+m[1]+"\" ne demek?"],
+[/^How do you say in English: "(.*)"\?$/,m=>"İngilizce nasıl denir: \""+m[1]+"\"?"],
+[/^(\d+) word\(s\) need practice\.$/,m=>m[1]+" kelime tekrar gerektiriyor."],
+[/^(\d+) weak word\(s\) left$/,m=>m[1]+" zayıf kelime kaldı"],
+[/^Got it: (.*)$/,m=>"Anladım: "+m[1]],
+[/^Score: (.*)$/,m=>"Puan: "+m[1]],
+[/^Score (\d+) · Combo (\d+)🔥$/,m=>"Puan "+m[1]+" · Kombo "+m[2]+"🔥"],
+[/^Accuracy: (.*)$/,m=>"Doğruluk: "+m[1]],
+[/^Moves: (\d+)$/,m=>"Hamle: "+m[1]],
+[/^Your answer: (.*)$/,m=>"Cevabın: "+trCore(m[1])],
+[/^(\d+)\/150 XP to next level$/,m=>"Sonraki seviyeye "+m[1]+"/150 XP"],
+[/^(\d+) days$/,m=>m[1]+" gün"],
+[/^60 seconds\. Translate as many as you can\. Wrong answer = .3 seconds\. Best: (.*)$/,m=>"60 saniye. Olabildiğince çok çevir. Yanlış cevap = −3 saniye. En iyi: "+m[1]],
+[/^Match English and Turkish cards\. Best: (.*)$/,m=>"İngilizce ve Türkçe kartları eşleştir. En iyi: "+m[1].replace(/(\d+) moves/,"$1 hamle")],
+[/^(.+) test$/,m=>trCore(m[1])+" testi"]
+];
+function trCore(t){
+ if(own(TRD,t))return TRD[t];
+ for(const [re,f] of TRR){const m=t.match(re);if(m)return f(m)}
+ if(t.includes(" · "))return t.split(" · ").map(trCore).join(" · ");
+ return t;
+}
+function tr(s){if(LANG()!="tr")return s;const t=s.trim();if(!t)return s;const r=trCore(t);return r===t?s:s.replace(t,()=>r)}
+function trNode(root){
+ if(LANG()!="tr")return;
+ if(root.nodeType==3){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return}
+ if(root.nodeType!=1||/^(SCRIPT|STYLE)$/.test(root.tagName))return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const list=[];let n;
+ while(n=w.nextNode()){if(!/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName))list.push(n)}
+ list.forEach(x=>{const v=tr(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v});
+ root.querySelectorAll("[placeholder]").forEach(e=>{if(e.placeholder=="Name")e.placeholder="Ad"});
+}
+new MutationObserver(ms=>{if(LANG()!="tr")return;ms.forEach(m=>m.addedNodes.forEach(trNode))}).observe(document.body,{childList:true,subtree:true});
+const _confirm=window.confirm.bind(window),_alert=window.alert.bind(window);
+window.confirm=m=>_confirm(tr(m));window.alert=m=>_alert(tr(m));
+function setLang(l){db.settings.lang=l;save();document.documentElement.lang=l;db.current&&db.users[db.current]?draw():login()}
+function langScreen(){$.innerHTML=`<main style="padding-top:60px" class="center"><div class="big">🌍</div><h1>Choose your language<br>Dilinizi seçin</h1><div class="card"><button style="width:100%" onclick="setLang('en')">🇬🇧 English</button><br><br><button class="blue" style="width:100%" onclick="setLang('tr')">🇹🇷 Türkçe</button></div></main>`}
+
+/* ===== STREAK TRACKER ===== */
+const loc=()=>LANG()=="tr"?"tr-TR":"en-US";
+const isDay=v=>typeof v=="number"||v==="f";
+function ensureDays(u){
+ if(u.days)return;u.days={};
+ if(u.last&&u.streak>0){const b=new Date(u.last+"T00:00:00");
+  for(let i=0;i<u.streak;i++){const d=new Date(b);d.setDate(b.getDate()-i);u.days[ds(d)]=20}}
+ u.longest=Math.max(u.longest||0,u.streak||0);u.freezes=u.freezes||0;
+}
+function addXP(u,x){
+ ensureDays(u);
+ u.xp+=x;
+ if(u.daily.d!==today())u.daily={d:today(),xp:0};
+ u.daily.xp+=x;
+ u.days[today()]=(typeof u.days[today()]=="number"?u.days[today()]:0)+x;
+ u.freezes=u.freezes||0;u.longest=u.longest||0;
+ if(u.last!==today()){
+  if(u.last===offs(1))u.streak++;
+  else if(u.last===offs(2)&&u.freezes>0){u.freezes--;u.days[offs(1)]="f";u.streak++;toast("❄️ Streak freeze used!")}
+  else u.streak=1;
+  u.last=today();
+  if(u.streak%7==0&&u.freezes<2){u.freezes++;toast("❄️ You earned a streak freeze!")}
+ }
+ u.longest=Math.max(u.longest,u.streak);
+}
+function liveStreak(u){
+ if(u.last===today()||u.last===offs(1))return u.streak||0;
+ if(u.last===offs(2)&&(u.freezes||0)>0)return u.streak||0;
+ return 0;
+}
+function streakMini(){
+ const u=me();ensureDays(u);let w="";
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=u.days[ds(d)];
+  w+=`<div><span>${v==="f"?"❄️":typeof v=="number"?"🔥":"⚪"}</span>${d.toLocaleDateString(loc(),{weekday:"short"})}</div>`}
+ return `<div class="card" style="cursor:pointer" onclick="streakView()"><div class="row"><b>🔥 ${liveStreak(u)}-day streak</b><span>›</span></div><div class="wk">${w}</div></div>`;
+}
+let CAL=null;
+function calMove(n){CAL.m+=n;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}streakView()}
+function streakView(){
+ const u=me();ensureDays(u);const now=new Date();CAL=CAL||{y:now.getFullYear(),m:now.getMonth()};
+ const live=liveStreak(u),studied=u.last===today();
+ const first=new Date(CAL.y,CAL.m,1),dim=new Date(CAL.y,CAL.m+1,0).getDate(),lead=(first.getDay()+6)%7;
+ let cells="";for(let i=0;i<lead;i++)cells+="<div></div>";
+ for(let d=1;d<=dim;d++){const k=ds(new Date(CAL.y,CAL.m,d)),v=u.days[k];
+  const c=v==="f"?"fz":typeof v=="number"?(v>=50?"l2":"l1"):"";
+  cells+=`<div class="cd ${c} ${k==today()?"td":""}">${v==="f"?"❄️":d}</div>`}
+ const mn=first.toLocaleDateString(loc(),{month:"long",year:"numeric"});
+ const wd=[...Array(7)].map((_,i)=>`<div class="wd">${new Date(2024,0,1+i).toLocaleDateString(loc(),{weekday:"short"})}</div>`).join("");
+ const total=Object.values(u.days).filter(v=>typeof v=="number").length;
+ let wk=0;for(let i=0;i<7;i++)if(isDay(u.days[offs(i)]))wk++;
+ const MS=[3,7,14,30,60,100],longest=Math.max(u.longest||0,live),nextM=MS.find(m=>m>live)||null;
+ const msg=studied?"✅ You studied today!":live>0?"⚠️ Study today to keep your streak!":"Start a new streak today!";
+ $.innerHTML=`<main><button class="alt" onclick="draw()">← Back</button>
+ <div class="card center"><div class="big">🔥</div><h1 style="margin:0">${live}</h1><div>day streak</div><p>${msg}</p>
+ ${nextM?`<div class="bar"><i style="width:${live/nextM*100}%"></i></div><small style="color:var(--mut)">${live}/${nextM}</small>`:""}</div>
+ <div class="card"><div class="row"><span>🏆 Longest streak</span><b>${longest} days</b></div><div class="row"><span>📅 Study days</span><b>${total}</b></div>
+ <div class="row"><span>❄️ Streak freezes</span><b>${u.freezes||0}/2</b></div><div class="row"><span>This week</span><b>${wk}/7</b></div>
+ <small style="color:var(--mut)">Study 7 days in a row to earn a streak freeze (max 2). A freeze saves your streak if you miss one day.</small></div>
+ <div class="card"><div class="row"><button class="alt" onclick="calMove(-1)">‹</button><b>${mn}</b><button class="alt" onclick="calMove(1)">›</button></div>
+ <div class="cal">${wd}${cells}</div>
+ <p><small style="color:var(--mut)">Light green: studied · Green: daily goal reached · ❄️ freeze used</small></p></div>
+ <div class="card"><h3>Milestones</h3>${MS.map(m=>`<div class="row"><span>${m}-day streak</span><b>${longest>=m?"✅":"🔒"}</b></div>`).join("")}</div></main>`;
+ window.scrollTo(0,0);
+}
+Object.assign(TRD,{"day streak":"günlük seri","✅ You studied today!":"✅ Bugün çalıştın!","⚠️ Study today to keep your streak!":"⚠️ Serini korumak için bugün çalış!",
+ "Start a new streak today!":"Bugün yeni bir seri başlat!","🏆 Longest streak":"🏆 En uzun seri","📅 Study days":"📅 Çalışma günleri","❄️ Streak freezes":"❄️ Seri dondurma",
+ "This week":"Bu hafta","Study 7 days in a row to earn a streak freeze (max 2). A freeze saves your streak if you miss one day.":"Seri dondurma kazanmak için 7 gün üst üste çalış (en fazla 2). Bir gün kaçırırsan dondurma serini korur.",
+ "Milestones":"Hedefler","Light green: studied":"Açık yeşil: çalışıldı","Green: daily goal reached":"Yeşil: günlük hedef tamam","❄️ freeze used":"❄️ dondurma kullanıldı",
+ "❄️ Streak freeze used!":"❄️ Seri dondurma kullanıldı!","❄️ You earned a streak freeze!":"❄️ Bir seri dondurma kazandın!"});
+TRR.splice(TRR.length-1,0,[/^🔥 (\d+)-day streak$/,m=>"🔥 "+m[1]+" günlük seri"],[/^(\d+)-day streak$/,m=>m[1]+" günlük seri"]);
+
+if(!db.settings.lang)langScreen();else{document.documentElement.lang=db.settings.lang;db.current&&db.users[db.current]?draw():login();}
 </script></body></html>
